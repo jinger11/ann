@@ -1,0 +1,90 @@
+# Install libraries (if needed)
+# !pip install pandas numpy matplotlib scikit-learn import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import MinMaxScaler
+
+
+# Load dataset
+train_df = pd.read_csv("train-example.csv") test_df = pd.read_csv("test-example.csv") print(train_df.head())
+print(test_df.head())
+# Extract features (drop 'no' column)
+X_train = train_df.drop(columns=['no']).values X_test = test_df.drop(columns=['no']).values
+
+# Normalize data (0 to 1) scaler = MinMaxScaler()
+X_train_scaled = scaler.fit_transform(X_train) X_test_scaled = scaler.transform(X_test)
+# Fuzzy ART Implementation
+
+class FuzzyART:
+def   init  (self, rho=0.5, alpha=0.5, beta=1.0):
+self.rho = rho # Vigilance parameter self.alpha = alpha # Learning rate self.beta = beta # Choice parameter self.weights = []
+self.categories = []
+
+
+def _calculate_choice(self, input_vector):
+return np.array([
+np.sum(np.minimum(w, input_vector)) / (self.beta + np.sum(w)) for w in self.weights
+])
+
+
+def _vigilance_test(self, input_vector, category_index):
+w = self.weights[category_index]
+return	np.sum(np.minimum(w,	input_vector))	/	np.sum(input_vector)	>= self.rho
+
+
+def _update_weights(self, input_vector, category_index): self.weights[category_index] = (
+self.alpha * np.minimum(input_vector, self.weights[category_index]) + (1 - self.alpha) * self.weights[category_index]
+)
+
+
+def fit(self, X):
+self.weights = [] self.categories = []
+
+for x in X:
+matched = False
+for j in range(len(self.weights)): if self._vigilance_test(x, j):
+ 
+self._update_weights(x, j) self.categories.append(j) matched = True
+break
+if not matched:
+self.weights.append(x.copy())
+self.categories.append(len(self.weights) - 1)
+
+
+self.weights = np.array(self.weights) self.categories = np.array(self.categories)
+
+def predict(self, X):
+preds = []
+
+
+for x in X:
+best_match = -1 max_choice = -np.inf
+
+for j, w in enumerate(self.weights):
+choice = np.sum(np.minimum(w, x)) / (self.beta + np.sum(w))
+
+
+if self._vigilance_test(x, j) and choice > max_choice: max_choice = choice
+best_match = j
+
+
+preds.append(best_match)
+
+
+return np.array(preds) # Train Model
+fuzzy_art = FuzzyART(rho=0.8, alpha=0.1, beta=1.0)
+
+fuzzy_art.fit(X_train_scaled)
+
+train_preds = fuzzy_art.predict(X_train_scaled) test_preds = fuzzy_art.predict(X_test_scaled)
+
+print("Train Cluster IDs:", train_preds) print("Test Cluster IDs:", test_preds)
+
+# Visualization
+plt.figure(figsize=(6,5))
+plt.scatter(X_train_scaled[:, 0], X_train_scaled[:, 1], c=train_preds, cmap='viridis', s=50)
+
+plt.title("Train Clusters by Fuzzy ART") plt.xlabel("X")
+plt.ylabel("Y")
+plt.colorbar(label="Cluster ID") plt.grid(True)
+plt.show()

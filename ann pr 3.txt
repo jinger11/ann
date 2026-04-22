@@ -1,0 +1,67 @@
+# Program to implement Backpropagation Feed Forward Neural Network
+import numpy as np
+# Input (hours sleeping, hours studying)
+X = np.array(([2, 9], [1, 5], [3, 6]), dtype=float)
+# Output (test score)
+y = np.array(([92], [86], [89]), dtype=float)
+# Scaling
+X = X / np.amax(X, axis=0)
+y = y / 100
+class NeuralNetwork(object):
+def __init__(self):
+# Parameters
+self.inputSize = 2
+self.outputSize = 1
+self.hiddenSize = 3
+# Weights
+self.W1 = np.random.randn(self.inputSize, self.hiddenSize)
+self.W2 = np.random.randn(self.hiddenSize, self.outputSize)
+
+def sigmoid(self, s, deriv=False):
+if deriv:
+return s * (1 - s)
+return 1 / (1 + np.exp(-s))
+
+def feedForward(self, X):
+self.z = np.dot(X, self.W1)
+self.z2 = self.sigmoid(self.z)
+
+self.z3 = np.dot(self.z2, self.W2)
+output = self.sigmoid(self.z3)
+
+return output
+def backward(self, X, y, output):
+# Output error
+self.output_error = y - output
+self.output_delta = self.output_error * self.sigmoid(output, deriv=True)
+
+# Hidden layer error
+self.z2_error = self.output_delta.dot(self.W2.T)
+self.z2_delta = self.z2_error * self.sigmoid(self.z2, deriv=True)
+
+# Adjust weights
+self.W1 += X.T.dot(self.z2_delta)
+self.W2 += self.z2.T.dot(self.output_delta)
+
+def train(self, X, y):
+output = self.feedForward(X)
+self.backward(X, y, output)
+
+# Create Neural Network
+NN = NeuralNetwork()
+
+# Training
+for i in range(1000):
+if i % 100 == 0:
+print("Loss:", np.mean(np.square(y - NN.feedForward(X))))
+NN.train(X, y)
+
+# Output
+print("\nInput:")
+print(X)
+
+print("\nActual Output:")
+print(y)
+
+print("\nPredicted Output:")
+print(NN.feedForward(X))
